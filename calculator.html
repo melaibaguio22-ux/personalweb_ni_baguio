@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Access Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .bg-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00ffff;
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+
+        /* Login container */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            z-index: 10;
+            position: relative;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .login-box {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            width: 400px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(0, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            animation: scan 3s infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            color: #00ffff;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: #64748b;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .validation-indicator {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .validation-indicator.valid {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+
+        .validation-indicator.invalid {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .requirements {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin: 0.25rem 0;
+            transition: color 0.3s ease;
+        }
+
+        .requirement.met {
+            color: #22c55e;
+        }
+
+        .requirement::before {
+            content: '•';
+            margin-right: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #0ea5e9, #00ffff);
+            border: none;
+            border-radius: 12px;
+            color: #0f172a;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.3);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Calculator styles */
+        .calculator-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            z-index: 10;
+            position: relative;
+        }
+
+        .calculator {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(0, 255, 255, 0.2);
+            width: 350px;
+        }
+
+        .calc-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calc-header h2 {
+            color: #00ffff;
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .calc-display {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            margin-bottom: 1.5rem;
+            text-align: right;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .calc-expression {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+            min-height: 20px;
+        }
+
+        .calc-result {
+            color: #00ffff;
+            font-size: 2rem;
+            font-weight: 300;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .calc-btn {
+            padding: 1rem;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.6);
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .calc-btn:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: #00ffff;
+            transform: translateY(-1px);
+        }
+
+        .calc-btn.operator {
+            background: linear-gradient(135deg, #0ea5e9, #00ffff);
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .calc-btn.equals {
+            background: linear-gradient(135deg, #22c55e, #10b981);
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .calc-btn.clear {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            color: #ef4444;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Animations */
+        .fade-out {
+            animation: fadeOut 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.9) translateY(-50px);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .login-box, .calculator {
+                width: 90%;
+                margin: 1rem;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- Login Section -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="logo">
+                <h1>QUANTUM</h1>
+                <p>Access Terminal</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Access Identity</label>
+                    <div class="input-container">
+                        <input type="text" id="username" name="username" placeholder="user@quantum.sys" autocomplete="username">
+                        <div class="validation-indicator" id="usernameIndicator"></div>
+                    </div>
+                    <div class="requirements" id="usernameReqs">
+                        <div class="requirement" id="hasAt">Contains @ symbol</div>
+                        <div class="requirement" id="hasUpper">Has uppercase letter</div>
+                        <div class="requirement" id="hasNumber">Contains number</div>
+                        <div class="requirement" id="hasSymbol">Has special character</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Security Key</label>
+                    <div class="input-container">
+                        <input type="password" id="password" name="password" placeholder="Enter your quantum key" autocomplete="current-password">
+                        <div class="validation-indicator" id="passwordIndicator"></div>
+                    </div>
+                    <div class="requirements" id="passwordReqs">
+                        <div class="requirement" id="passUpper">Has uppercase letter</div>
+                        <div class="requirement" id="passLower">Has lowercase letter</div>
+                        <div class="requirement" id="passNumber">Contains number</div>
+                        <div class="requirement" id="passSymbol">Has special character</div>
+                        <div class="requirement" id="passLength">At least 8 characters</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn" disabled>
+                    Initialize Connection
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Calculator Section -->
+    <div class="calculator-container" id="calculatorContainer">
+        <div class="calculator">
+            <div class="calc-header">
+                <h2>QUANTUM CALC</h2>
+            </div>
+            
+            <div class="calc-display">
+                <div class="calc-expression" id="expression"></div>
+                <div class="calc-result" id="result">0</div>
+            </div>
+            
+            <div class="calc-buttons">
+                <button class="calc-btn clear" onclick="clearAll()">AC</button>
+                <button class="calc-btn clear" onclick="clearEntry()">CE</button>
+                <button class="calc-btn" onclick="deleteLast()">⌫</button>
+                <button class="calc-btn operator" onclick="inputOperator('÷')">÷</button>
+                
+                <button class="calc-btn" onclick="inputNumber('7')">7</button>
+                <button class="calc-btn" onclick="inputNumber('8')">8</button>
+                <button class="calc-btn" onclick="inputNumber('9')">9</button>
+                <button class="calc-btn operator" onclick="inputOperator('×')">×</button>
+                
+                <button class="calc-btn" onclick="inputNumber('4')">4</button>
+                <button class="calc-btn" onclick="inputNumber('5')">5</button>
+                <button class="calc-btn" onclick="inputNumber('6')">6</button>
+                <button class="calc-btn operator" onclick="inputOperator('-')">-</button>
+                
+                <button class="calc-btn" onclick="inputNumber('1')">1</button>
+                <button class="calc-btn" onclick="inputNumber('2')">2</button>
+                <button class="calc-btn" onclick="inputNumber('3')">3</button>
+                <button class="calc-btn operator" onclick="inputOperator('+')">+</button>
+                
+                <button class="calc-btn" onclick="inputNumber('0')" style="grid-column: span 2;">0</button>
+                <button class="calc-btn" onclick="inputNumber('.')">.</button>
+                <button class="calc-btn equals" onclick="calculate()">=</button>
+            </div>
+            
+            <button class="logout-btn" onclick="logout()">Terminate Session</button>
+        </div>
+    </div>
+
+    <script>
+        // Particle system
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Login validation
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+
+        function validateUsername(username) {
+            const hasAt = /@/.test(username);
+            const hasUpper = /[A-Z]/.test(username);
+            const hasNumber = /\d/.test(username);
+            const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(username);
+
+            updateRequirement('hasAt', hasAt);
+            updateRequirement('hasUpper', hasUpper);
+            updateRequirement('hasNumber', hasNumber);
+            updateRequirement('hasSymbol', hasSymbol);
+
+            const isValid = hasAt && hasUpper && hasNumber && hasSymbol;
+            updateIndicator('usernameIndicator', isValid);
+            return isValid;
+        }
+
+        function validatePassword(password) {
+            const hasUpper = /[A-Z]/.test(password);
+            const hasLower = /[a-z]/.test(password);
+            const hasNumber = /\d/.test(password);
+            const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+            const hasLength = password.length >= 8;
+
+            updateRequirement('passUpper', hasUpper);
+            updateRequirement('passLower', hasLower);
+            updateRequirement('passNumber', hasNumber);
+            updateRequirement('passSymbol', hasSymbol);
+            updateRequirement('passLength', hasLength);
+
+            const isValid = hasUpper && hasLower && hasNumber && hasSymbol && hasLength;
+            updateIndicator('passwordIndicator', isValid);
+            return isValid;
+        }
+
+        function updateRequirement(id, met) {
+            const element = document.getElementById(id);
+            if (met) {
+                element.classList.add('met');
+            } else {
+                element.classList.remove('met');
+            }
+        }
+
+        function updateIndicator(id, isValid) {
+            const indicator = document.getElementById(id);
+            if (isValid) {
+                indicator.className = 'validation-indicator valid';
+                indicator.textContent = '✓';
+            } else {
+                indicator.className = 'validation-indicator invalid';
+                indicator.textContent = '✗';
+            }
+        }
+
+        function checkFormValidity() {
+            const usernameValid = validateUsername(usernameInput.value);
+            const passwordValid = validatePassword(passwordInput.value);
+            
+            loginBtn.disabled = !(usernameValid && passwordValid);
+        }
+
+        usernameInput.addEventListener('input', checkFormValidity);
+        passwordInput.addEventListener('input', checkFormValidity);
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+            
+            if (validateUsername(username) && validatePassword(password)) {
+                // Simulate login process
+                loginBtn.textContent = 'Authenticating...';
+                loginBtn.disabled = true;
+                
+                setTimeout(() => {
+                    showCalculator();
+                }, 1500);
+            }
+        });
+
+        function showCalculator() {
+            const loginContainer = document.getElementById('loginContainer');
+            const calculatorContainer = document.getElementById('calculatorContainer');
+            
+            loginContainer.classList.add('fade-out');
+            
+            setTimeout(() => {
+                loginContainer.style.display = 'none';
+                calculatorContainer.style.display = 'flex';
+                calculatorContainer.classList.add('fade-in');
+            }, 800);
+        }
+
+        // Calculator functionality
+        let currentExpression = '';
+        let currentResult = '0';
+        let shouldResetDisplay = false;
+
+        const expressionDisplay = document.getElementById('expression');
+        const resultDisplay = document.getElementById('result');
+
+        function updateDisplay() {
+            expressionDisplay.textContent = currentExpression;
+            resultDisplay.textContent = currentResult;
+        }
+
+        function inputNumber(num) {
+            if (shouldResetDisplay) {
+                currentExpression = '';
+                shouldResetDisplay = false;
+            }
+            
+            if (currentResult === '0' && num !== '.') {
+                currentResult = num;
+            } else {
+                currentResult += num;
+            }
+            
+            updateDisplay();
+        }
+
+        function inputOperator(op) {
+            if (shouldResetDisplay) {
+                shouldResetDisplay = false;
+            }
+            
+            if (currentExpression && !isNaN(currentResult)) {
+                calculate();
+            }
+            
+            currentExpression = currentResult + ' ' + op + ' ';
+            currentResult = '';
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (!currentExpression || !currentResult) return;
+            
+            try {
+                const expression = (currentExpression + currentResult)
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/');
+                
+                const result = eval(expression);
+                
+                currentExpression = currentExpression + currentResult + ' =';
+                currentResult = result.toString();
+                shouldResetDisplay = true;
+                
+                updateDisplay();
+            } catch (error) {
+                currentResult = 'Error';
+                shouldResetDisplay = true;
+                updateDisplay();
+            }
+        }
+
+        function clearAll() {
+            currentExpression = '';
+            currentResult = '0';
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        function clearEntry() {
+            currentResult = '0';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentResult.length > 1) {
+                currentResult = currentResult.slice(0, -1);
+            } else {
+                currentResult = '0';
+            }
+            updateDisplay();
+        }
+
+        function logout() {
+            const loginContainer = document.getElementById('loginContainer');
+            const calculatorContainer = document.getElementById('calculatorContainer');
+            
+            calculatorContainer.classList.remove('fade-in');
+            calculatorContainer.classList.add('fade-out');
+            
+            setTimeout(() => {
+                calculatorContainer.style.display = 'none';
+                calculatorContainer.classList.remove('fade-out');
+                
+                // Reset login form
+                document.getElementById('loginForm').reset();
+                loginBtn.textContent = 'Initialize Connection';
+                loginBtn.disabled = true;
+                
+                // Reset indicators
+                document.getElementById('usernameIndicator').className = 'validation-indicator';
+                document.getElementById('usernameIndicator').textContent = '';
+                document.getElementById('passwordIndicator').className = 'validation-indicator';
+                document.getElementById('passwordIndicator').textContent = '';
+                
+                // Reset requirements
+                document.querySelectorAll('.requirement').forEach(req => {
+                    req.classList.remove('met');
+                });
+                
+                loginContainer.style.display = 'flex';
+                loginContainer.classList.remove('fade-out');
+                loginContainer.classList.add('fade-in');
+                
+                // Reset calculator
+                clearAll();
+            }, 800);
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            const calculatorVisible = document.getElementById('calculatorContainer').style.display === 'flex';
+            
+            if (calculatorVisible) {
+                e.preventDefault();
+                
+                if (e.key >= '0' && e.key <= '9' || e.key === '.') {
+                    inputNumber(e.key);
+                } else if (e.key === '+') {
+                    inputOperator('+');
+                } else if (e.key === '-') {
+                    inputOperator('-');
+                } else if (e.key === '*') {
+                    inputOperator('×');
+                } else if (e.key === '/') {
+                    inputOperator('÷');
+                } else if (e.key === 'Enter' || e.key === '=') {
+                    calculate();
+                } else if (e.key === 'Escape') {
+                    clearAll();
+                } else if (e.key === 'Backspace') {
+                    deleteLast();
+                } else if (e.key === 'Delete') {
+                    clearEntry();
+                }
+            } else {
+                // Login page keyboard shortcuts
+                if (e.key === 'Enter' && !loginBtn.disabled) {
+                    document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // Initialize
+        createParticles();
+        updateDisplay();
+    </script>
+</body>
+</html>
